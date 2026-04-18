@@ -617,7 +617,11 @@ export class CompareSidebar extends React.Component<
   }
 
   private onResetToCommit = (commit: Commit) => {
-    this.props.dispatcher.resetToCommit(this.props.repository, commit)
+    this.props.dispatcher.showPopup({
+      type: PopupType.ChooseResetMode,
+      repository: this.props.repository,
+      commit,
+    })
   }
 
   private onCreateBranch = (commit: CommitOneLine) => {

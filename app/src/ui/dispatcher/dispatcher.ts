@@ -25,6 +25,7 @@ import {
   CommitOptions,
 } from '../../lib/app-state'
 import { assertNever, fatalError } from '../../lib/fatal-error'
+import { GitResetMode } from '../../lib/git/reset'
 import {
   setGenericPassword,
   setGenericUsername,
@@ -943,13 +944,15 @@ export class Dispatcher {
   public resetToCommit(
     repository: Repository,
     commit: Commit,
-    showConfirmationDialog: boolean = true
+    showConfirmationDialog: boolean = true,
+    mode?: GitResetMode
   ): Promise<void> {
     this.statsStore.increment('resetToCommitCount')
     return this.appStore._resetToCommit(
       repository,
       commit,
-      showConfirmationDialog
+      showConfirmationDialog,
+      mode
     )
   }
 

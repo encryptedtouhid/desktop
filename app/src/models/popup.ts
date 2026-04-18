@@ -26,6 +26,7 @@ import { IAPIComment } from '../lib/api'
 import { ISecretScanResult } from '../ui/secret-scanning/push-protection-error-dialog'
 import { BypassReasonType } from '../ui/secret-scanning/bypass-push-protection-dialog'
 import { TerminalOutput, TerminalOutputListener } from '../lib/git'
+import { GitResetMode } from '../lib/git/reset'
 
 export enum PopupType {
   RenameBranch = 'RenameBranch',
@@ -107,6 +108,7 @@ export enum PopupType {
   GenerateCommitMessageDisclaimer = 'GenerateCommitMessageDisclaimer',
   HookFailed = 'HookFailed',
   CommitProgress = 'CommitProgress',
+  ChooseResetMode = 'ChooseResetMode',
 }
 
 interface IBasePopup {
@@ -337,6 +339,12 @@ export type PopupDetail =
     }
   | {
       type: PopupType.WarningBeforeReset
+      repository: Repository
+      commit: Commit
+      resetMode: GitResetMode
+    }
+  | {
+      type: PopupType.ChooseResetMode
       repository: Repository
       commit: Commit
     }

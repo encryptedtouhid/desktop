@@ -5351,7 +5351,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
   public async _resetToCommit(
     repository: Repository,
     commit: Commit,
-    showConfirmationDialog: boolean
+    showConfirmationDialog: boolean,
+    mode: GitResetMode = GitResetMode.Mixed
   ): Promise<void> {
     const gitStore = this.gitStoreCache.get(repository)
     const repositoryState = this.repositoryStateCache.get(repository)
@@ -5360,11 +5361,17 @@ export class AppStore extends TypedBaseStore<IAppState> {
       changesState.workingDirectory.files.length === 0
 
     // Warn the user if there are changes in the working directory
-    if (showConfirmationDialog && !isWorkingDirectoryClean) {
+    // and they are doing a hard reset
+    if (
+      showConfirmationDialog &&
+      !isWorkingDirectoryClean &&
+      mode === GitResetMode.Hard
+    ) {
       return this._showPopup({
         type: PopupType.WarningBeforeReset,
         repository,
         commit,
+        resetMode: mode,
       })
     }
 
@@ -5375,10 +5382,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
     )
 
     await gitStore.performFailableOperation(() =>
-      reset(repository, GitResetMode.Mixed, commit.sha)
+      reset(repository, mode, commit.sha)
     )
-
-    // this.statsStore.recordCommitUndone(isWorkingDirectoryClean)
 
     return this._refreshRepository(repository)
   }

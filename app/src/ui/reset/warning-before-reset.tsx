@@ -5,11 +5,13 @@ import { Dispatcher } from '../dispatcher'
 import { Row } from '../lib/row'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Commit } from '../../models/commit'
+import { GitResetMode } from '../../lib/git/reset'
 
 interface IWarningBeforeResetProps {
   readonly dispatcher: Dispatcher
   readonly repository: Repository
   readonly commit: Commit
+  readonly resetMode: GitResetMode
   readonly onDismissed: () => void
 }
 
@@ -47,9 +49,9 @@ export class WarningBeforeReset extends React.Component<
       >
         <DialogContent>
           <Row id="reset-warning-message">
-            You have changes in progress. Resetting to a previous commit might
-            result in some of these changes being lost. Do you want to continue
-            anyway?
+            You have changes in progress. Performing a hard reset to a previous
+            commit will result in these changes being lost. Do you want to
+            continue anyway?
           </Row>
         </DialogContent>
         <DialogFooter>
@@ -60,11 +62,12 @@ export class WarningBeforeReset extends React.Component<
   }
 
   private onSubmit = async () => {
-    const { dispatcher, repository, commit, onDismissed } = this.props
+    const { dispatcher, repository, commit, resetMode, onDismissed } =
+      this.props
     this.setState({ isLoading: true })
 
     try {
-      await dispatcher.resetToCommit(repository, commit, false)
+      await dispatcher.resetToCommit(repository, commit, false, resetMode)
     } finally {
       this.setState({ isLoading: false })
     }

@@ -150,6 +150,7 @@ import { dragAndDropManager } from '../lib/drag-and-drop-manager'
 import { MultiCommitOperation } from './multi-commit-operation/multi-commit-operation'
 import { WarnLocalChangesBeforeUndo } from './undo/warn-local-changes-before-undo'
 import { WarningBeforeReset } from './reset/warning-before-reset'
+import { ChooseResetModeDialog } from './reset/choose-reset-mode-dialog'
 import { InvalidatedToken } from './invalidated-token/invalidated-token'
 import { MultiCommitOperationKind } from '../models/multi-commit-operation'
 import { AddSSHHost } from './ssh/add-ssh-host'
@@ -2244,10 +2245,23 @@ export class App extends React.Component<IAppProps, IAppState> {
         )
       }
       case PopupType.WarningBeforeReset: {
-        const { repository, commit } = popup
+        const { repository, commit, resetMode } = popup
         return (
           <WarningBeforeReset
             key="warning-before-reset"
+            dispatcher={this.props.dispatcher}
+            repository={repository}
+            commit={commit}
+            resetMode={resetMode}
+            onDismissed={onPopupDismissedFn}
+          />
+        )
+      }
+      case PopupType.ChooseResetMode: {
+        const { repository, commit } = popup
+        return (
+          <ChooseResetModeDialog
+            key="choose-reset-mode"
             dispatcher={this.props.dispatcher}
             repository={repository}
             commit={commit}
